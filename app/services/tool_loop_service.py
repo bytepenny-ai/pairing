@@ -21,6 +21,7 @@ from app.services.mcp_tool_catalog import ExposedTool, McpToolCatalog
 from app.services.model_capabilities import model_capabilities
 from app.services.prompt_layout.skill_chat_tool import TOOL_INDEX_PARAM_KEY, NoticeTool, SkillTool
 from app.services.prompt_layout.tool_index import UseTool
+from app.services.soul_chat_tools import SoulChatTools
 from app.services.tool_call_sink import ToolCallSink
 from app.services.tool_result_clip import ToolResultClip
 
@@ -154,7 +155,7 @@ async def offered_tools(
     """The tools a reply offers, in a fixed order (they start the prompt): the chat's MCP tools when it asked for
     them, then the app's own when its prompt layout uses them (skill_chat_tool.py). None if the model can't
     use tools. The warm-up offers the same, so its cache matches the reply's."""
-    mcp = await chat_mcp_tools(db, params)
+    mcp = [*await chat_mcp_tools(db, params), *await SoulChatTools(db).for_reply(params)]  # Soul: the sender's own
     app_tools = [*SkillTool.from_params(params), *NoticeTool.from_params(params)]
     if params.get(TOOL_INDEX_PARAM_KEY):  # option 3: the chat's tools only through use_tool (tool_index.py)
         tools: list[ExposedTool | ChatTool | SkillTool | NoticeTool | UseTool] = [*app_tools, UseTool(mcp)]
@@ -181,7 +182,11 @@ async def model_can_use_tools(model: str) -> bool:
     them (Matricxon does; a remote llama-server's list doesn't, so it is tried and falls back if refused). See
     model_capabilities.py.
     """
-    if not registry.active().capabilities.tools:
+    engine = registry.active()
+    if not engine.capabilities.tools:
         return False
     capabilities = await model_capabilities.of(model)
-    return capabilities is None or "tools" in capabilities
+    if capabilities is None or "tools" in capabilities:
+        return True
+    # A cloud provider's list rarely says: try, and a model that refuses tools answers plainly (cloud_chat_tools.py).
+    return not engine.capabilities.local_process

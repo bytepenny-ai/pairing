@@ -9,7 +9,7 @@ XAI_CONNECTOR = ConnectorDefinition(
     description=(
         "xAI's Grok models, from fast low-cost ones to large reasoning models, billed per use to your xAI account. "
         "Chat only: no embedding models, so the knowledge base can't be used while xAI is the active engine. "
-        "Text only for now (no images or tools)."
+        "Text and MCP tools; no images yet."
     ),
     config_fields=(
         ConnectorConfigField(

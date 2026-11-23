@@ -24,6 +24,7 @@ class MyTotals(BaseModel):
     replies: int
     failed_replies: int
     attachments: int
+    api_calls: int = 0  # with a personal API key (openai_api.py)
 
 
 class MyReplySpeed(BaseModel):

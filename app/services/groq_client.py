@@ -8,8 +8,10 @@ from collections.abc import AsyncGenerator
 import httpx
 
 from app.services import connector_config_cache
+from app.services.cloud_chat_tools import CloudChatTools
 from app.services.model_names import ReadableModelName
 from app.services.openai_compat import OpenAIChatStream
+from app.services.tool_call_sink import sink_from
 
 _BASE = "https://api.groq.com/openai/v1"
 _CONNECTOR_ID = "groq"
@@ -72,7 +74,7 @@ def _chat_payload(model: str, messages: list[dict], params: dict, *, stream: boo
     models think first, and a short cap such as a chat title's would leave an empty reply."""
     payload = {
         "model": model,
-        "messages": [{"role": m["role"], "content": m.get("content") or ""} for m in messages],
+        "messages": CloudChatTools.messages(messages),
         "stream": stream,
         "temperature": params["temperature"],
         "top_p": params["top_p"],
@@ -85,8 +87,9 @@ def _chat_payload(model: str, messages: list[dict], params: dict, *, stream: boo
 async def chat_stream(model: str, messages: list[dict], params: dict) -> AsyncGenerator[str, None]:
     config = _live_config()
     payload = _chat_payload(model, messages, params, stream=True)
+    CloudChatTools.add_tools(payload, params)
     async for chunk in OpenAIChatStream("Groq", GroqError).stream(
-        f"{_BASE}/chat/completions", payload, _headers(config), _CHAT_TIMEOUT
+        f"{_BASE}/chat/completions", payload, _headers(config), _CHAT_TIMEOUT, sink=sink_from(params)
     ):
         yield chunk
 

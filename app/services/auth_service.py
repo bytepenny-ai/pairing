@@ -89,6 +89,13 @@ async def get_current_user(request: Request, db: AsyncSession = Depends(get_db))
     raise HTTPException(status_code=401, detail="Not authenticated")
 
 
+def require_soul_builder(user: User = Depends(get_current_user)) -> User:
+    """Admins and builders: the Soul page (Soul itself decides which parts a builder may use)."""
+    if user.role not in ("admin", "builder"):
+        raise HTTPException(status_code=403, detail="Admins and builders only")
+    return user
+
+
 def require_admin(user: User = Depends(get_current_user)) -> User:
     """Like get_current_user, but 403 for non-admins."""
     if user.role != "admin":
@@ -132,6 +139,12 @@ class PageAuth:
 
     def require_login(self) -> "User | RedirectResponse":
         return self.user if self.user is not None else RedirectResponse("/login")
+
+    def require_builder(self) -> "User | RedirectResponse":
+        """Admins and builders (the Soul page)."""
+        if self.user is None:
+            return RedirectResponse("/login")
+        return self.user if self.user.role in ("admin", "builder") else RedirectResponse("/")
 
     def require_admin(self) -> "User | RedirectResponse":
         if self.user is None:

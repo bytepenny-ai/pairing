@@ -9,7 +9,7 @@ OPENROUTER_CONNECTOR = ConnectorDefinition(
     display_name="OpenRouter",
     description=(
         "One key for hundreds of models from many providers. Lists only the free models by default, so you can try it "
-        "at no cost. Note: free models may log or train on your prompts. Text only for now (no images or tools)."
+        "at no cost. Note: free models may log or train on your prompts. Text and MCP tools; no images yet."
     ),
     config_fields=(
         ConnectorConfigField(

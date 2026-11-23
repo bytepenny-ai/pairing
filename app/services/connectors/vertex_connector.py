@@ -9,7 +9,7 @@ VERTEX_CONNECTOR = ConnectorDefinition(
     description=(
         "Gemini and partner models (Llama, DeepSeek, Qwen and more) on your own Google Cloud project, billed to it, "
         "with your project's data and region controls. Unlike the Google Gemini connector, it signs in with a "
-        "service-account key. Text only for now (no images, tools or embeddings)."
+        "service-account key. Text and MCP tools; no images or embeddings yet."
     ),
     config_fields=(
         ConnectorConfigField(

@@ -15,6 +15,15 @@ process_cwd() {
     fi
 }
 
+# True when a saved pid (run/pairing.pid) really is this install's pAIring: after a crash or reboot the number can
+# belong to another program, which must never be stopped or taken for pAIring.
+is_own_pairing() {
+    local pid="$1"
+    [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null || return 1
+    [ "$(process_cwd "$pid")" = "$(cd "$APP_DIR" && pwd -P)" ] || return 1
+    ps -o args= -p "$pid" 2>/dev/null | grep -q -e "run.py" -e "pAIring-server"
+}
+
 # The pids of this install's pAIring processes, one per line.
 own_pairing_pids() {
     local own pid

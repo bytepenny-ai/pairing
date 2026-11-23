@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Automations — {{ app_name }}{% endblock %}
+{% block body %}
+<style>/* My connectors: wider, for three cards per row (like Soul > Connectors) */
+  .auto-page:has(#auto-view-connections:not(.hidden)) { max-width: 78rem; }</style>
+<!-- Automations: every user's side of Soul (routers/soul_me.py). Shown once an admin linked Soul; when Soul doesn't
+     answer, the page says so (automations.js). -->
+<div class="flex h-full flex-col">
+  <header class="flex items-center justify-between gap-3 border-b border-slate-800 px-4 py-3">
+    <div class="flex items-center gap-3">
+      <a href="/" class="rounded-lg p-1.5 hover:bg-slate-800 transition-colors" title="Back to chat">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <h1 class="text-sm font-semibold">Automations</h1>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-xs text-slate-500">{{ username }}</span>
+      <form method="post" action="/logout" class="flex items-center">
+        <button type="submit" class="text-xs text-slate-500 hover:text-slate-300 transition-colors">Log out</button>
+      </form>
+      <button id="account-panel-badge" type="button"
+        class="h-7 w-7 shrink-0 rounded-full overflow-hidden bg-slate-800 text-xs font-medium text-slate-300 hover:opacity-80 transition-opacity"
+        title="{{ username }}"></button>
+    </div>
+  </header>
+
+  <div class="flex-1 overflow-y-auto">
+    <div class="auto-page mx-auto max-w-3xl px-4 py-6 space-y-5">
+      <p id="soul-offline" class="hidden rounded-lg border border-warning-500/50 bg-slate-900 px-4 py-3 text-sm text-warning-400">
+        The Soul engine isn't working right now, so automations can't run. Please ask an admin.
+      </p>
+      <nav class="flex flex-wrap gap-1 border-b border-slate-800 pb-2">
+        {% for view, label in [("automations", "Automations"), ("runs", "My runs"), ("connections", "My connectors"), ("schedules", "Schedules"), ("approvals", "Approvals")] %}
+        <button type="button" data-view="{{ view }}" class="auto-tab rounded-lg px-3 py-1.5 text-sm text-slate-300 hover:bg-slate-800 transition-colors">{{ label }}<span data-count="{{ view }}" class="ml-1.5 hidden rounded-full bg-brand-600 px-1.5 text-[10px] text-white"></span></button>
+        {% endfor %}
+      </nav>
+      <p id="soul-error" class="hidden"></p>
+
+      <section id="auto-view-automations" class="hidden space-y-3">
+        <p class="text-xs text-slate-500">Ready-made automations your admins set up. Fill in the form and run; the result appears under My runs. Some can also be asked for in a chat with tools on.</p>
+        <div id="auto-list" class="space-y-3"></div>
+      </section>
+      <section id="auto-view-runs" class="hidden space-y-3">
+        <div id="auto-run-list" class="space-y-1"></div>
+      </section>
+      <section id="auto-view-connections" class="hidden space-y-3">
+        <p class="text-xs text-slate-500">Connect your own accounts (your Gmail, your Outlook…) for automations that work as you. Only your
+          automations use them; nobody else can, and even admins can't see the passwords or tokens.</p>
+        <div id="auto-connection-list" class="space-y-3"></div>
+      </section>
+      <section id="auto-view-schedules" class="hidden space-y-3">
+        <p class="text-xs text-slate-500">Run an automation on a schedule, as you.</p>
+        <div id="auto-schedule-list" class="space-y-2"></div>
+        <div id="auto-schedule-form" class="rounded-lg border border-slate-800 bg-slate-900 px-4 py-4 space-y-3"></div>
+      </section>
+      <section id="auto-view-approvals" class="hidden space-y-3">
+        <p class="text-xs text-slate-500">An AI agent working for you asks here before it changes anything (sends a message, updates a record). Nothing happens until you approve.</p>
+        <div id="auto-approval-list" class="space-y-3"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+{% include "_account_panel.html" %}
+
+<script src="/static/js/app.js?v={{ static_version }}"></script>
+<script src="/static/js/theme.js?v={{ static_version }}"></script>
+<script src="/static/js/account_panel.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_ui.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_connection_forms.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_clipboard.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_side_panel.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_access.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_step_graph.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_run_summary.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_runs.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_connector_help.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_connectors.js?v={{ static_version }}"></script>
+<script src="/static/js/automations_forms.js?v={{ static_version }}"></script>
+<script src="/static/js/automations_mine.js?v={{ static_version }}"></script>
+<script src="/static/js/automations.js?v={{ static_version }}"></script>
+{% endblock %}

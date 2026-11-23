@@ -3746,6 +3746,7 @@ function renderUserRow(user) {
         <select class="edit-role rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand-500">
           <option value="user" ${user.role === "user" ? "selected" : ""}>User</option>
           <option value="channel_manager" ${user.role === "channel_manager" ? "selected" : ""}>Channel manager</option>
+          <option value="builder" ${user.role === "builder" ? "selected" : ""}>Builder</option>
           <option value="admin" ${user.role === "admin" ? "selected" : ""}>Admin</option>
         </select>
         <select class="edit-status rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand-500">

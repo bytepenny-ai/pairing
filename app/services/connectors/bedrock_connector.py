@@ -9,7 +9,7 @@ BEDROCK_CONNECTOR = ConnectorDefinition(
     description=(
         "Models on your own AWS account through Bedrock's OpenAI-compatible API: OpenAI's GPT-OSS, Anthropic Claude, "
         "Meta Llama, Mistral, DeepSeek, Qwen and more, billed to your AWS account. Sign in with a Bedrock API key, or "
-        "with an IAM access key (recommended for long-term use). Text only for now (no images, tools or embeddings)."
+        "with an IAM access key (recommended for long-term use). Text and MCP tools; no images or embeddings yet."
     ),
     config_fields=(
         ConnectorConfigField(

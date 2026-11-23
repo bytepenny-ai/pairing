@@ -11,6 +11,7 @@ def test_the_offered_connectors():
         "gemini",
         "groq",
         "xai",
+        "anthropic",
         "nvidia",
         "cohere",
         "azure",

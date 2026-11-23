@@ -7,6 +7,7 @@ defensively since only its fields, not its exact layout, are documented."""
 
 from app.services.model_names import ReadableModelName
 from app.services.openai_compatible import OpenAICompatibleProvider
+from app.services.prompt_cache_key import PromptCacheKey
 
 
 class XaiError(Exception):
@@ -37,6 +38,11 @@ class XaiProvider(OpenAICompatibleProvider):
             "vendor": "xAI",
             "details": {"context_length": entry.get("context_length")},
         }
+
+    def cache_headers(self, params: dict) -> dict[str, str]:
+        """xAI caches on its own, per server; this header keeps a chat on one server."""
+        key = PromptCacheKey.of(params)
+        return {"x-grok-conv-id": key} if key else {}
 
     def explain(self, exc: Exception, model: str) -> Exception | None:
         text = str(exc)

@@ -9,8 +9,11 @@ from collections.abc import AsyncGenerator
 import httpx
 
 from app.services import connector_config_cache
+from app.services.cloud_chat_tools import CloudChatTools
 from app.services.model_names import ReadableModelName
 from app.services.openai_compat import OpenAIChatStream
+from app.services.prompt_cache_key import PromptCacheKey
+from app.services.tool_call_sink import sink_from
 
 logger = logging.getLogger("llama_chat")
 
@@ -97,7 +100,7 @@ def _chat_payload(model: str, messages: list[dict], params: dict, *, stream: boo
     """GenerationParams -> Workers AI fields; text only, so other message keys (e.g. images) are dropped."""
     payload = {
         "model": model,
-        "messages": [{"role": m["role"], "content": m.get("content") or ""} for m in messages],
+        "messages": CloudChatTools.messages(messages),
         "stream": stream,
         "temperature": params["temperature"],
         "top_p": params["top_p"],
@@ -115,8 +118,11 @@ async def chat_stream(model: str, messages: list[dict], params: dict) -> AsyncGe
     config = _live_config()
     url = f"{_base(config)}/v1/chat/completions"
     payload = _chat_payload(model, messages, params, stream=True)
+    CloudChatTools.add_tools(payload, params)
+    key = PromptCacheKey.of(params)
+    headers = {**_headers(config), **({"x-session-affinity": key} if key else {})}  # same instance: its prefix cache
     async for chunk in OpenAIChatStream("Cloudflare", CloudflareError).stream(
-        url, payload, _headers(config), _CHAT_TIMEOUT
+        url, payload, headers, _CHAT_TIMEOUT, sink=sink_from(params)
     ):
         yield chunk
 

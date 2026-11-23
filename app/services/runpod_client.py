@@ -14,7 +14,9 @@ from collections.abc import AsyncGenerator
 import httpx
 
 from app.services import connector_config_cache
+from app.services.cloud_chat_tools import CloudChatTools
 from app.services.openai_compat import OpenAIChatStream
+from app.services.tool_call_sink import sink_from
 
 logger = logging.getLogger("llama_chat")
 
@@ -80,7 +82,7 @@ def _chat_payload(model: str, messages: list[dict], params: dict, *, stream: boo
     """
     payload = {
         "model": model,
-        "messages": messages,
+        "messages": CloudChatTools.messages(messages),
         "stream": stream,
         "temperature": params["temperature"],
         "top_p": params["top_p"],
@@ -98,8 +100,11 @@ async def chat_stream(model: str, messages: list[dict], params: dict) -> AsyncGe
     """
     config = _live_config()
     payload = _chat_payload(model, messages, params, stream=True)
+    CloudChatTools.add_tools(payload, params)
     url = f"{_openai_base(config)}/chat/completions"
-    async for chunk in OpenAIChatStream("RunPod", RunPodError).stream(url, payload, _headers(config), _CHAT_TIMEOUT):
+    async for chunk in OpenAIChatStream("RunPod", RunPodError).stream(
+        url, payload, _headers(config), _CHAT_TIMEOUT, sink=sink_from(params)
+    ):
         yield chunk
 
 

@@ -9,7 +9,9 @@ from collections.abc import AsyncGenerator
 import httpx
 
 from app.services import connector_config_cache
+from app.services.cloud_chat_tools import CloudChatTools
 from app.services.openai_compat import OpenAIChatStream
+from app.services.tool_call_sink import sink_from
 
 _OPENAI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
 _NATIVE_MODELS = "https://generativelanguage.googleapis.com/v1beta/models"
@@ -80,7 +82,7 @@ def _chat_payload(model: str, messages: list[dict], params: dict, *, stream: boo
     tokens of a chat title left an empty reply). No top_k or repeat penalty in Google's OpenAI-compatible API."""
     return {
         "model": model,
-        "messages": [{"role": m["role"], "content": m.get("content") or ""} for m in messages],
+        "messages": CloudChatTools.messages(messages),
         "stream": stream,
         "temperature": params["temperature"],
         "top_p": params["top_p"],
@@ -94,9 +96,10 @@ def _headers(config: dict[str, str]) -> dict[str, str]:
 async def chat_stream(model: str, messages: list[dict], params: dict) -> AsyncGenerator[str, None]:
     config = _live_config()
     payload = _chat_payload(model, messages, params, stream=True)
+    CloudChatTools.add_tools(payload, params)
     try:
         async for chunk in OpenAIChatStream("Gemini", GeminiError).stream(
-            f"{_OPENAI_BASE}/chat/completions", payload, _headers(config), _CHAT_TIMEOUT
+            f"{_OPENAI_BASE}/chat/completions", payload, _headers(config), _CHAT_TIMEOUT, sink=sink_from(params)
         ):
             yield chunk
     except GeminiError as exc:

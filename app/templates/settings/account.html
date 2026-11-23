@@ -111,6 +111,35 @@
         </div>
       </section>
 
+      <!-- Personal API keys (account_api_keys.js, routers/access_admin.py): the user's own scripts call /v1 as them. -->
+      <section class="space-y-3">
+        <h2 class="text-sm font-semibold text-slate-200">API keys</h2>
+        <p class="text-xs text-slate-500 -mt-2">A key lets your own scripts and apps use the models through the OpenAI API, as
+          you: the same models as your chats, counted in your daily limits and in My stats. Address:
+          <span id="api-keys-base" class="font-mono text-slate-300"></span></p>
+
+        <div class="space-y-1.5">
+          <h3 class="text-xs font-semibold text-slate-300">Your keys</h3>
+          <div id="api-keys-list" class="space-y-1.5"></div>
+        </div>
+
+        <div class="space-y-2 rounded-lg bg-slate-900 border border-slate-800 px-4 py-3">
+          <h3 class="text-xs font-semibold text-slate-300">Create a new key</h3>
+          <label for="api-key-name" class="block text-xs text-slate-400">Name it, so you can tell your keys apart later
+            (only a label, not the key itself)</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="api-key-name" type="text" maxlength="100" placeholder="e.g. Laptop script, Reports app" autocomplete="off"
+              class="flex-1 min-w-[12rem] rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm focus:outline-none focus:border-brand-500">
+            <button id="api-key-generate" type="button"
+              class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 transition-colors">Create key</button>
+          </div>
+          <p class="text-[11px] text-slate-500">Creating saves it at once; there's nothing else to save. A key can't be edited:
+            to change one, delete it and create another.</p>
+        </div>
+        <div id="api-key-new" class="hidden space-y-2 rounded-lg border border-warning-500/50 bg-slate-900 px-4 py-3"></div>
+        <span id="api-keys-status" class="text-xs text-slate-500"></span>
+      </section>
+
       <section class="space-y-3">
         <h2 class="text-sm font-semibold text-slate-200">Appearance</h2>
         <p class="text-xs text-slate-500 -mt-2">

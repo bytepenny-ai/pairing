@@ -15,6 +15,7 @@ from app.services import connector_config_cache
 from app.services.aws_sigv4 import SigV4Signer
 from app.services.openai_compat import OpenAIChatStream
 from app.services.openai_compatible import CHAT_TIMEOUT, HEALTH_TIMEOUT, OpenAICompatibleProvider
+from app.services.tool_call_sink import sink_from
 
 # What a model that refuses a sampling setting is retried without, in order (e.g. newer Claude models refuse
 # temperature and top_p together; some refuse seed).
@@ -80,7 +81,7 @@ class BedrockProvider(OpenAICompatibleProvider):
         body = json.dumps(payload).encode()
         url = f"{self.api_base(config)}/chat/completions"
         async for chunk in OpenAIChatStream(self.name, self.error_type).stream(
-            url, payload, self.auth_headers(config, url, body), CHAT_TIMEOUT, body=body
+            url, payload, self.auth_headers(config, url, body), CHAT_TIMEOUT, body=body, sink=sink_from(params)
         ):
             yield chunk
 

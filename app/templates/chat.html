@@ -76,6 +76,11 @@
         <!-- Export this chat (chat_export.js): a Markdown file. -->
         <button id="export-badge" type="button" title="Export this chat"
           class="hidden shrink-0 rounded-full bg-slate-800 px-2.5 py-1 hover:bg-slate-700 transition-colors">Export</button>
+        {% if soul_enabled %}
+        <!-- What AI agents in this user's runs wait for them to confirm (approvals_badge.js); hidden at 0. -->
+        <a id="approvals-badge" href="/automations#approvals" title="Open your approvals"
+          class="hidden shrink-0 rounded-full bg-warning-500/15 px-2.5 py-1 text-warning-400 hover:bg-warning-500/25 transition-colors"></a>
+        {% endif %}
         <span class="text-slate-500">{{ username }}</span>
         <form method="post" action="/logout" class="flex items-center">
           <button type="submit" class="text-slate-500 hover:text-slate-300 transition-colors">Log out</button>
@@ -213,6 +218,7 @@
 <script src="/static/js/chat_bubbles.js?v={{ static_version }}"></script>
 <script src="/static/js/chat_live_updates.js?v={{ static_version }}"></script>
 <script src="/static/js/chat_sidebar.js?v={{ static_version }}"></script>
+<script src="/static/js/approvals_badge.js?v={{ static_version }}"></script>
 <script src="/static/js/chat_composer.js?v={{ static_version }}"></script>
 <script src="/static/js/chat_slot_editor.js?v={{ static_version }}"></script>
 <script src="/static/js/chat_pinned_badges.js?v={{ static_version }}"></script>

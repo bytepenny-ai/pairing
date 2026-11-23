@@ -9,8 +9,8 @@ AZURE_CONNECTOR = ConnectorDefinition(
     description=(
         "Models you deployed on your own Azure OpenAI or Microsoft Foundry resource: OpenAI models such as GPT-4.1 "
         "and GPT-5, and Foundry models such as DeepSeek, Grok, Llama and Mistral. Billed to your Azure subscription. "
-        "Chats use the deployments you list below; embedding deployments power the knowledge base. Text only for now "
-        "(no images or tools)."
+        "Chats use the deployments you list below; embedding deployments power the knowledge base. Text and MCP tools; "
+        "no images yet."
     ),
     config_fields=(
         ConnectorConfigField(

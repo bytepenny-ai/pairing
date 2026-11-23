@@ -48,7 +48,7 @@ IS_PRIMARY = INSTANCE_INDEX == 0
 SERVER_ID = os.environ.get("PAIRING_SERVER_ID") or f"{socket.gethostname()}:{APP_PORT}"
 
 # This build's version (a constant); shown in Settings > System and near the logo.
-APP_VERSION = "2.1.3"  # the one place: login form, chat sidebar and Admin settings > System read it
+APP_VERSION = "2.2.0"  # the one place: login form, chat sidebar and Admin settings > System read it
 
 # The display name (a constant): single source for UI/API occurrences of "pAIring". Templates read it
 # via `templates.env.globals["app_name"]`, plain JS via base.html's `window.APP_NAME`.
@@ -71,7 +71,8 @@ if not SECRET_KEY:
 # Marks the session cookie Secure. Off by default so plain-HTTP local setups work; set
 # SESSION_COOKIE_SECURE=true under HTTPS, or the cookie is sent in cleartext.
 # The login cookie's name; distinct from Starlette's default "session" so other apps on the same host don't clash.
-SESSION_COOKIE_NAME = "pairing_session"
+# A second instance on the same host (another port) needs its own name: browsers share cookies across ports.
+SESSION_COOKIE_NAME = os.environ.get("SESSION_COOKIE_NAME", "pairing_session")
 # Extra origins allowed to send state-changing requests with the login cookie (app/services/csrf_guard.py), comma
 # separated, e.g. "https://chat.example.com". Rarely needed: the server's own host is always allowed.
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]

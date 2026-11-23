@@ -9,8 +9,10 @@ from collections.abc import AsyncGenerator
 import httpx
 
 from app.services import connector_config_cache
+from app.services.cloud_chat_tools import CloudChatTools
 from app.services.model_names import ReadableModelName
 from app.services.openai_compat import OpenAIChatStream
+from app.services.tool_call_sink import sink_from
 
 REQUEST_TIMEOUT = httpx.Timeout(30.0, connect=10.0)
 HEALTH_TIMEOUT = httpx.Timeout(10.0, connect=5.0)
@@ -77,14 +79,19 @@ class OpenAICompatibleProvider:
         a short cap such as a chat title's would leave an empty reply."""
         payload = {
             "model": model,
-            "messages": [{"role": m["role"], "content": m.get("content") or ""} for m in messages],
+            "messages": CloudChatTools.messages(messages),
             "stream": stream,
             "temperature": params["temperature"],
             "top_p": params["top_p"],
         }
         if params.get("seed", -1) not in (-1, None):
             payload["seed"] = params["seed"]
+        CloudChatTools.add_tools(payload, params)
         return payload
+
+    def cache_headers(self, params: dict) -> dict[str, str]:
+        """Headers that keep a chat on the server holding its prompt cache (prompt_cache_key.py); none by default."""
+        return {}
 
     def explain(self, exc: Exception, model: str) -> Exception | None:
         """A clearer error for one of this provider's own failures, or None to keep `exc`."""
@@ -95,7 +102,11 @@ class OpenAICompatibleProvider:
         payload = self.chat_payload(model, messages, params, stream=True)
         try:
             async for chunk in OpenAIChatStream(self.name, self.error_type).stream(
-                f"{self.base_url}/chat/completions", payload, self.headers(config), CHAT_TIMEOUT
+                f"{self.base_url}/chat/completions",
+                payload,
+                {**self.headers(config), **self.cache_headers(params)},
+                CHAT_TIMEOUT,
+                sink=sink_from(params),
             ):
                 yield chunk
         except self.error_type as exc:

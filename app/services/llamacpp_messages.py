@@ -43,18 +43,21 @@ class OpenAIMessages:
         arguments = function.get("arguments")
         if not isinstance(arguments, str):
             arguments = json.dumps(arguments or {})
-        return {
+        converted = {
             "id": call.get("id", ""),
             "type": "function",
             "function": {"name": function.get("name", ""), "arguments": arguments},
         }
+        if call.get("extra_content"):  # e.g. Gemini's thought_signature: sent back exactly as it came
+            converted["extra_content"] = call["extra_content"]
+        return converted
 
 
 class ToolCallCollector:
     """Joins streamed `delta.tool_calls` fragments (keyed by `index`) into whole calls."""
 
     def __init__(self) -> None:
-        self._calls: dict[int, dict[str, str]] = {}
+        self._calls: dict[int, dict[str, Any]] = {}
 
     def add(self, fragments: list[dict[str, Any]]) -> None:
         for fragment in fragments:
@@ -63,6 +66,8 @@ class ToolCallCollector:
             call["id"] = fragment.get("id") or call["id"]
             call["name"] += function.get("name") or ""
             call["arguments"] += function.get("arguments") or ""
+            if fragment.get("extra_content"):  # provider data the next request must echo (Gemini 3)
+                call["extra_content"] = fragment["extra_content"]
 
     def calls(self) -> list[dict[str, Any]]:
         """In the shape ToolCallSink holds: `function.arguments` as a dict (empty if it isn't valid JSON)."""
@@ -76,5 +81,7 @@ class ToolCallCollector:
             entry: dict[str, Any] = {"function": {"name": call["name"], "arguments": arguments}}
             if call["id"]:
                 entry["id"] = call["id"]
+            if call.get("extra_content"):
+                entry["extra_content"] = call["extra_content"]
             result.append(entry)
         return result

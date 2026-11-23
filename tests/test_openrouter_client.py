@@ -146,3 +146,20 @@ async def test_account_details_show_free_requests_and_credits(monkeypatch):
 async def test_calls_refuse_until_ready():
     with pytest.raises(OpenRouterError, match="Connectors page"):
         await openrouter_client.list_models()
+
+
+@pytest.mark.asyncio
+async def test_claude_models_ask_for_prompt_caching(monkeypatch):
+    _mark_ready()
+    bodies = []
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, text="data: [DONE]\n\n", headers={"content-type": "text/event-stream"})
+
+    _fake_api(monkeypatch, handler)
+    messages = [{"role": "user", "content": "hi"}]
+    [c async for c in openrouter_client.chat_stream("anthropic/claude-haiku-5.5", messages, _PARAMS)]
+    [c async for c in openrouter_client.chat_stream("m:free", messages, _PARAMS)]
+    assert bodies[0]["cache_control"] == {"type": "ephemeral"}
+    assert "cache_control" not in bodies[1]  # other models cache on their own

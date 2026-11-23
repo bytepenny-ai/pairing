@@ -18,6 +18,7 @@ from app.config import (
     SESSION_COOKIE_SECURE,
 )
 from app.routers import (
+    access_admin,
     account,
     api_docs,
     auth,
@@ -54,6 +55,7 @@ from app.routers import (
     model_catalog_admin,
     my_stats,
     notes,
+    openai_v1,
     pages,
     prompt_cache_admin,
     proxy_admin,
@@ -65,6 +67,9 @@ from app.routers import (
     settings,
     skills,
     skills_admin,
+    soul_admin,
+    soul_helper,
+    soul_me,
     stats,
     system_metrics,
     telemetry,
@@ -152,6 +157,8 @@ app.include_router(pages.router)
 # JSON API routers by resource (see each docstring). All but auth require a logged-in user via
 # get_current_user / require_admin.
 app.include_router(account.router)
+app.include_router(access_admin.router)
+app.include_router(openai_v1.router)
 app.include_router(api_docs.router)
 app.include_router(auth.router)
 app.include_router(channels.router)
@@ -198,6 +205,10 @@ app.include_router(mcp_admin.enabled_router)
 app.include_router(mcp_admin.limits_router)
 app.include_router(mcp_tools.router)
 app.include_router(stats.router)
+app.include_router(soul_helper.router)
+app.include_router(soul_admin.router)
+app.include_router(soul_me.router)
+app.include_router(soul_me.pages_router)
 app.include_router(my_stats.router)
 app.include_router(workflow_live.router)
 app.include_router(telemetry.router)

@@ -10,7 +10,7 @@ DIGITALOCEAN_CONNECTOR = ConnectorDefinition(
     description=(
         "Use the models DigitalOcean hosts for Serverless Inference: open models such as Llama, DeepSeek, "
         "Mistral and Qwen, and commercial ones such as OpenAI and Anthropic where your account offers them, plus "
-        "embedding models for the knowledge base. Nothing to deploy. Text only for now (no images or tools)."
+        "embedding models for the knowledge base. Nothing to deploy. Text and MCP tools; no images yet."
     ),
     config_fields=(
         ConnectorConfigField(

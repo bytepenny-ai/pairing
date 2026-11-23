@@ -9,7 +9,7 @@ GROQ_CONNECTOR = ConnectorDefinition(
     description=(
         "Very fast replies from hosted open models (Llama, Qwen, GPT-OSS and more), with a free tier that needs no "
         "card. Free use has rate limits per model. Chat only: no embedding models, so the knowledge base can't be "
-        "used while Groq is the active engine. Text only for now (no images or tools)."
+        "used while Groq is the active engine. Text and MCP tools; no images yet."
     ),
     config_fields=(
         ConnectorConfigField(

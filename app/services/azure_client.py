@@ -9,9 +9,11 @@ import httpx
 
 from app.services import connector_config_cache
 from app.services.openai_compatible import OpenAICompatibleProvider
+from app.services.prompt_cache_key import PromptCacheKey
 
 # Reasoning deployments (o-series, GPT-5) refuse these; a deployment that does is retried, and remembered, without them.
-_SAMPLING_FIELDS = ("temperature", "top_p", "seed")
+# Dropped for a deployment that refuses them; prompt_cache_key too (only Azure OpenAI's own models know it).
+_SAMPLING_FIELDS = ("temperature", "top_p", "seed", "prompt_cache_key")
 
 
 class AzureError(Exception):
@@ -60,6 +62,9 @@ class AzureProvider(OpenAICompatibleProvider):
 
     def chat_payload(self, model: str, messages: list[dict], params: dict, *, stream: bool) -> dict:
         payload = super().chat_payload(model, messages, params, stream=stream)
+        key = PromptCacheKey.of(params)
+        if key:
+            payload["prompt_cache_key"] = key  # keeps a chat on the server holding its cached prefix
         if model in self._no_sampling:
             for name in _SAMPLING_FIELDS:
                 payload.pop(name, None)

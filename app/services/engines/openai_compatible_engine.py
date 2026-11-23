@@ -8,7 +8,7 @@ from app.services import connector_config_cache
 from app.services.engines.base import EngineCapabilities, InferenceEngine
 from app.services.openai_compatible import OpenAICompatibleProvider
 
-# A cloud connector: no local process, model downloads or host pool; text only for now.
+# A cloud connector: no local process, model downloads or host pool; text and MCP tools, no images.
 CLOUD_CAPABILITIES = dict(
     model_management=False,
     stop_model=False,
@@ -16,6 +16,7 @@ CLOUD_CAPABILITIES = dict(
     host_pool=False,
     support_checking=False,
     format_introspection=False,
+    tools=True,  # MCP tools (cloud_chat_tools.py); a model that refuses them answers plainly
 )
 
 

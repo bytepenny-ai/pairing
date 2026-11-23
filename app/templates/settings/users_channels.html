@@ -27,6 +27,7 @@
             class="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm focus:outline-none focus:border-brand-500">
             <option value="user">User</option>
             <option value="channel_manager">Channel manager</option>
+            <option value="builder">Builder (makes Soul workflows)</option>
             <option value="admin">Admin</option>
           </select>
           <select id="new-user-status"
@@ -74,6 +75,21 @@
           Next
         </button>
       </div>
+
+      <!-- Groups (settings_groups.js, routers/access_admin.py): who is in which group; Soul uses them to show an
+           automation only to some groups. -->
+      <section class="space-y-3 pt-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-200">Groups</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Group users, e.g. Finance or Support. An automation published in Soul can be shown to some groups only.</p>
+          </div>
+          <button id="add-group-btn" type="button"
+            class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-800 transition-colors">New group</button>
+        </div>
+        <div id="group-editor" class="hidden"></div>
+        <div id="group-list" class="space-y-1.5 text-sm"></div>
+      </section>
     </div>
 
     <!-- Channels tab: admin-only. A channel is a shared group chat; its member/manager picker is built in JS (settings.js buildChannelForm) to stay usable with 1000+ users, which a plain <select> isn't. -->

@@ -12,6 +12,7 @@ from app.services.auth_service import PageAuth
 from app.services.engines.registry import registry
 from app.services.image_gen_link import ImageGenLink
 from app.services.image_gen_ring import image_gen_ring, off_reason
+from app.services.soul_link import SoulLink
 from app.services.theme_service import get_ui_theme
 from app.services.workflow_view_setting import get_workflow_view
 from app.templates_env import templates
@@ -38,6 +39,9 @@ async def _profile_context(db: AsyncSession, user: User) -> dict:
         "image_gen_off_reason": off_reason(user.role == "admin"),
         # The sidebar's Images Gen link: only while an image engine is running or a remote one is set.
         "image_gen_link": await ImageGenLink(db).shown(),
+        # Soul's options (Automations) appear once an admin linked Soul; no call to Soul here.
+        "soul_enabled": await SoulLink(db).linked(),
+        "user_role": user.role,
     }
 
 
@@ -87,6 +91,29 @@ async def stats_page(request: Request, db: AsyncSession = Depends(get_db)):
         return user
     context = {**await _profile_context(db, user), "workflow_view": await get_workflow_view(db)}
     return templates.TemplateResponse(request, "stats.html", context)
+
+
+@router.get("/automations", response_class=HTMLResponse)
+async def automations_page(request: Request, db: AsyncSession = Depends(get_db)):
+    """Automations: every user's side of Soul (automations*.js, routers/soul_me.py). Only once Soul is linked."""
+    auth = await PageAuth(request, db).resolve()
+    if isinstance(user := auth.require_login(), RedirectResponse):
+        return user
+    if not await SoulLink(db).linked():
+        return RedirectResponse("/", status_code=303)
+    return templates.TemplateResponse(request, "automations.html", await _profile_context(db, user))
+
+
+@router.get("/soul", response_class=HTMLResponse)
+async def soul_page(request: Request, db: AsyncSession = Depends(get_db)):
+    """The Soul screen: the link to a Soul server (agents, AI gateway, integrations) and its vault, connections,
+    workflows and runs, through routers/soul_admin.py. Admins, and builders (workflow parts only), full-bleed like
+    /cluster."""
+    auth = await PageAuth(request, db).resolve()
+    if isinstance(user := auth.require_builder(), RedirectResponse):
+        return user
+    context = {**await _profile_context(db, user), "soul_admin": user.role == "admin"}
+    return templates.TemplateResponse(request, "soul.html", context)
 
 
 @router.get("/cluster", response_class=HTMLResponse)

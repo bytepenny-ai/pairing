@@ -32,6 +32,7 @@ EngineName = Literal[
     "vertex",
     "bedrock",
     "xai",
+    "anthropic",
 ]
 
 # Single source for "no engine chosen yet", used by ActiveEngineConfig and engine_service.DEFAULT_ENGINE.

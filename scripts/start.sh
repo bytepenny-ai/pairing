@@ -39,7 +39,7 @@ mkdir -p "$(dirname "$PID_FILE")" "$LOG_DIR"
 
 info "pAIring directory: $APP_DIR"
 
-if [[ -f "$PID_FILE" ]] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
+if [[ -f "$PID_FILE" ]] && is_own_pairing "$(cat "$PID_FILE")"; then
     info "pAIring is already running (pid $(cat "$PID_FILE"))"
     exit 1
 fi

@@ -24,6 +24,7 @@ class MyStatsPage {
       ["Replies to you", this.num(stats.totals.replies)],
       ["In channels", this.num(stats.totals.channel_messages), "messages you sent"],
       ["Files attached", this.num(stats.totals.attachments)],
+      ["API calls", this.num(stats.totals.api_calls), "with your API keys"],
       ["Failed replies", this.num(stats.totals.failed_replies)],
     ]);
     const s = stats.speed;

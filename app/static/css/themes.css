@@ -86,6 +86,12 @@
   --color-emerald-600: 5 150 105;  --color-emerald-700: 4 120 87;   --color-emerald-800: 6 95 70;
   --color-emerald-900: 6 78 59;    --color-emerald-950: 2 44 34;
 
+  /* sky: info and "done" notices */
+  --color-sky-50: 240 249 255;  --color-sky-100: 224 242 254;  --color-sky-200: 186 230 253;
+  --color-sky-300: 125 211 252;  --color-sky-400: 56 189 248;  --color-sky-500: 14 165 233;
+  --color-sky-600: 2 132 199;  --color-sky-700: 3 105 161;  --color-sky-800: 7 89 133;
+  --color-sky-900: 12 74 110;  --color-sky-950: 8 47 73;
+
   /* Warning accent ramps (warn-pink, warn-purple, warn-red). The `warning` colour is chosen by WARNING_RAMP in base.html, so one edit recolors every warning. A new colour needs a ramp in both semantic blocks: as-is in dark themes, reversed in light themes. */
   --color-warn-pink-50: 253 242 248;  --color-warn-pink-100: 252 231 243;  --color-warn-pink-200: 251 207 232;
   --color-warn-pink-300: 249 168 212;  --color-warn-pink-400: 244 114 182;  --color-warn-pink-500: 236 72 153;
@@ -126,6 +132,12 @@
   --color-emerald-300: 4 120 87;   --color-emerald-400: 5 150 105;  --color-emerald-500: 16 185 129;
   --color-emerald-600: 52 211 153; --color-emerald-700: 110 231 183; --color-emerald-800: 167 243 208;
   --color-emerald-900: 209 250 229; --color-emerald-950: 236 253 245;
+
+  /* sky, reversed */
+  --color-sky-50: 8 47 73;  --color-sky-100: 12 74 110;  --color-sky-200: 7 89 133;
+  --color-sky-300: 3 105 161;  --color-sky-400: 2 132 199;  --color-sky-500: 14 165 233;
+  --color-sky-600: 56 189 248;  --color-sky-700: 125 211 252;  --color-sky-800: 186 230 253;
+  --color-sky-900: 224 242 254;  --color-sky-950: 240 249 255;
 
   /* warn-pink, reversed */
   --color-warn-pink-50: 80 7 36;  --color-warn-pink-100: 131 24 67;  --color-warn-pink-200: 157 23 77;

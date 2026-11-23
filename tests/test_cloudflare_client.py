@@ -160,3 +160,20 @@ def test_the_engine_declares_embeddings_and_no_local_process():
 def test_model_names_read_well(model_id, name, vendor):
     readable = CloudflareModelName(model_id)
     assert readable.display_name == name and readable.vendor == vendor
+
+
+@pytest.mark.asyncio
+async def test_a_chat_keeps_session_affinity_for_its_prompt_cache(monkeypatch):
+    _mark_ready()
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(200, text="data: [DONE]\n\n", headers={"content-type": "text/event-stream"})
+
+    _fake_api(monkeypatch, handler)
+    messages = [{"role": "user", "content": "hi"}]
+    [c async for c in cloudflare_client.chat_stream("@cf/m", messages, {**_PARAMS, "conversation_id": "c1"})]
+    [c async for c in cloudflare_client.chat_stream("@cf/m", messages, _PARAMS)]
+    assert seen[0].headers["x-session-affinity"].startswith("pairing-")
+    assert "x-session-affinity" not in seen[1].headers

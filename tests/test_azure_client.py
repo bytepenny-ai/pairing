@@ -133,3 +133,13 @@ def test_the_connector_and_engine_are_registered():
     assert connector.engine_name == "azure" and "azure" in registry.names()
     secret_fields = {f.name for f in connector.config_fields if f.secret}
     assert secret_fields == {"api_key"}
+
+
+@pytest.mark.asyncio
+async def test_a_chat_sends_its_prompt_cache_key(monkeypatch):
+    seen = _fake_api(
+        monkeypatch, lambda r: httpx.Response(200, text=SSE, headers={"content-type": "text/event-stream"})
+    )
+    params = {**PARAMS, "conversation_id": "c1"}
+    await azure_client.PROVIDER.chat_once("gpt-4.1-mini", [{"role": "user", "content": "hi"}], params)
+    assert json.loads(seen[0].content)["prompt_cache_key"].startswith("pairing-")

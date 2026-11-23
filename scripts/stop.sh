@@ -28,7 +28,7 @@ fi
 
 PID="$(cat "$PID_FILE")"
 
-if ! kill -0 "$PID" 2>/dev/null; then
+if ! is_own_pairing "$PID"; then
     info "pAIring is not running (stale pid file, removing it)"
     rm -f "$PID_FILE"
     stop_own_pairing && info "stopped leftover pAIring instances" || true

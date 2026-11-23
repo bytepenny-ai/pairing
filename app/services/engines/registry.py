@@ -4,6 +4,7 @@ order; a third engine is one adapter file plus one line here.
 """
 
 from app.schemas import EngineName
+from app.services.engines.anthropic_engine import AnthropicEngine
 from app.services.engines.azure_engine import AzureEngine
 from app.services.engines.base import EngineCapabilityError, InferenceEngine
 from app.services.engines.bedrock_engine import BedrockEngine
@@ -69,6 +70,7 @@ registry = EngineRegistry(
         GeminiEngine(),
         GroqEngine(),
         XaiEngine(),
+        AnthropicEngine(),
         NvidiaEngine(),
         CohereEngine(),
         AzureEngine(),

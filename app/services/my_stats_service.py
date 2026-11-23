@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from app.models import (
+    ApiCall,
     Conversation,
     Document,
     DocumentFolder,
@@ -74,6 +75,7 @@ class MyStats:
             ),
             replies=await self._count(replies),
             failed_replies=await self._count(replies.where(Message.status == "error")),
+            api_calls=await self._count(select(func.count(ApiCall.id)).where(ApiCall.user_id == uid)),
             attachments=await self._count(
                 select(func.count(MessageAttachment.id))
                 .join(Message, MessageAttachment.message_id == Message.id)

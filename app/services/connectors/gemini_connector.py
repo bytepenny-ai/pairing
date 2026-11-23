@@ -10,7 +10,7 @@ GEMINI_CONNECTOR = ConnectorDefinition(
     description=(
         "Google's Gemini and Gemma models, plus Gemini embeddings for the knowledge base. The free tier needs no card, "
         "but Google uses free-tier prompts to improve its products and people may review them; in the EEA, UK and "
-        "Switzerland only the paid tier may be used. Text only for now (no images or tools)."
+        "Switzerland only the paid tier may be used. Text and MCP tools; no images yet."
     ),
     config_fields=(
         ConnectorConfigField(

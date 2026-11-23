@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Soul — {{ app_name }}{% endblock %}
+{% block body %}
+<!-- Soul: a separate server for agents, an AI gateway and integrations. pAIring is its admin: every call goes through
+     /api/soul/* (routers/soul_admin.py), so Soul's token stays on the server. Views: soul*.js (SoulPage.VIEWS). -->
+<style>.soul-page { padding-inline: max(1.5rem, calc((100% - 53.7rem) / 2)); }
+  /* Connectors: wider, for three cards per row */
+  .soul-page:has(#soul-view-connections:not(.hidden)) { padding-inline: max(1.5rem, calc((100% - 78rem) / 2)); }</style>
+<div class="flex h-full flex-col" id="soul-root" data-admin="{{ 'yes' if soul_admin else 'no' }}">
+  <header class="flex items-center justify-between gap-3 border-b border-slate-800 px-4 py-3">
+    <div class="flex items-center gap-3">
+      <a href="/" class="rounded-lg p-1.5 hover:bg-slate-800 transition-colors" title="Back to chat">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <h1 class="text-sm font-semibold">Soul</h1>
+      <span id="soul-badge" class="hidden rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide"></span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-xs text-slate-500">{{ username }}</span>
+      <form method="post" action="/logout" class="flex items-center">
+        <button type="submit" class="text-xs text-slate-500 hover:text-slate-300 transition-colors">Log out</button>
+      </form>
+      <button id="account-panel-badge" type="button"
+        class="h-7 w-7 shrink-0 rounded-full overflow-hidden bg-slate-800 text-xs font-medium text-slate-300 hover:opacity-80 transition-opacity"
+        title="{{ username }}"></button>
+    </div>
+  </header>
+
+  <div class="flex flex-1 min-h-0">
+    <aside class="hidden md:flex w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-900/60">
+      <nav class="flex-1 overflow-y-auto px-2 py-3 space-y-1">
+        {% set admin_views = ["overview", "approvals", "mcp", "gateway", "audit", "connect"] %}
+        {% for view, label in [("overview", "Overview"), ("connections", "Connectors"), ("workflows", "Workflows"), ("triggers", "Triggers"), ("runs", "Runs"), ("approvals", "Approvals"), ("mcp", "MCP servers"), ("gateway", "AI gateway"), ("audit", "Audit log"), ("connect", "Connect")] %}
+        {% if soul_admin or view not in admin_views %}
+        <button type="button" data-view="{{ view }}"
+          class="soul-nav-btn w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors">{{ label }}</button>
+        {% endif %}
+        {% endfor %}
+      </nav>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto">
+      <div class="soul-page py-6 space-y-4">
+        <select id="soul-nav-select" class="md:hidden w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm"></select>
+        <p id="soul-error" class="hidden rounded-lg border border-warning-500/50 bg-slate-900 px-3 py-2 text-xs text-warning-400"></p>
+        <!-- Shown on every view while Soul doesn't answer (soul.js); the views stay hidden, except Connect. -->
+        <p id="soul-offline" class="hidden rounded-lg border border-warning-500/50 bg-slate-900 px-4 py-3 text-sm text-warning-400">
+          The Soul engine isn't running right now, so this page can't show anything.
+          {% if soul_admin %}Start Soul on its server, or check its address and token under Connect.{% else %}Please ask an admin.{% endif %}
+        </p>
+
+        <section id="soul-view-overview" class="hidden space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-lg font-semibold text-slate-100">Overview</h2>
+            <!-- How Soul is built: an infographic (soul_map.js). -->
+            <button id="soul-map-btn" type="button" title="How Soul is built"
+              class="flex items-center gap-1.5 rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/>
+                <rect x="8.5" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v3h11V9M12 12v3"/>
+              </svg>
+              Diagram
+            </button>
+          </div>
+          <div id="soul-health" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <div id="soul-vault" class="rounded-lg border border-slate-800 bg-slate-900 px-4 py-4 space-y-3"></div>
+          <div id="soul-nodes" class="hidden rounded-lg border border-slate-800 bg-slate-900 px-4 py-3 space-y-2"></div>
+          <div id="soul-auto-unseal" class="hidden rounded-lg border border-slate-800 bg-slate-900 px-4 py-4 space-y-3"></div>
+        </section>
+
+        <section id="soul-view-connections" class="hidden space-y-4">
+          <h2 class="text-lg font-semibold text-slate-100">Connectors</h2>
+          <p class="text-xs text-slate-500">The services Soul can work with. Connect the company's account to one, and workflows can use it.
+            Passwords and tokens are encrypted the moment they're saved, and never shown again, not even here.</p>
+          <div id="soul-connection-list" class="space-y-3"></div>
+        </section>
+
+        <section id="soul-view-workflows" class="hidden space-y-4">
+          <h2 class="text-lg font-semibold text-slate-100">Workflows</h2>
+          <div id="soul-workflow-helper"></div>
+          <div id="soul-workflow-list" class="space-y-2"></div>
+          <div id="soul-workflow-editor" class="hidden rounded-lg border border-slate-800 bg-slate-900 px-4 py-4 space-y-3"></div>
+        </section>
+
+        <section id="soul-view-triggers" class="hidden space-y-4">
+          <h2 class="text-lg font-semibold text-slate-100">Triggers</h2>
+          <p class="text-xs text-slate-500">What starts a workflow without a person: a schedule, a webhook from another service, or polling a service for new items.</p>
+          <div id="soul-trigger-helper"></div>
+          <div id="soul-trigger-form"></div>
+          <div id="soul-trigger-list" class="space-y-2"></div>
+        </section>
+
+        <section id="soul-view-runs" class="hidden space-y-4">
+          <h2 class="text-lg font-semibold text-slate-100">Runs</h2>
+          <div id="soul-run-list" class="space-y-1"></div>
+        </section>
+
+        <section id="soul-view-approvals" class="hidden space-y-4">
+          <h2 class="text-lg font-semibold text-slate-100">Approvals</h2>
+          <p class="text-xs text-slate-500">Changes agents asked to make, waiting for a person. Each user decides their own in Automations; here admins see them all, and can decide one for a user who is away.</p>
+          <div id="soul-approval-list" class="space-y-3"></div>
+        </section>
+
+        <section id="soul-view-mcp" class="hidden space-y-4">
+          <h2 class="text-lg font-semibold text-slate-100">MCP servers</h2>
+          <p class="text-xs text-slate-500">Outside tool servers AI agents may use, only after an admin approves them. Each tool is pinned as approved: if it changes later, it's blocked until you look again.</p>
+          <div id="soul-mcp-form"></div>
+          <div id="soul-mcp-list" class="space-y-3"></div>
+        </section>
+
+        <section id="soul-view-gateway" class="hidden space-y-4">
+          <h2 class="text-lg font-semibold text-slate-100">AI gateway</h2>
+          <p class="text-xs text-slate-500">One OpenAI-compatible address for every model: apps call Soul's <span class="font-mono">/v1/chat/completions</span> with a gateway key and a route name as the model. Agents in workflows use the same routes.</p>
+          <div id="soul-matricxon-sync" class="rounded-lg border border-slate-800 bg-slate-900 px-4 py-3 space-y-2"></div>
+          <div id="soul-gateway-usage" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <h3 class="text-sm font-semibold text-slate-200">1. Provider keys <span class="font-normal text-slate-500">· where the models come from</span></h3>
+          <p class="text-xs text-slate-500 -mt-2">The API keys of AI services (OpenAI, Anthropic, OpenRouter…). Saved encrypted, never shown again.</p>
+          <div id="soul-provider-keys" class="space-y-2"></div>
+          <h3 class="text-sm font-semibold text-slate-200 pt-2">2. Routes <span class="font-normal text-slate-500">· the model names workflows and apps use</span></h3>
+          <p class="text-xs text-slate-500 -mt-2">A route is a name (like "fast") for one model, through one provider key. Workflows and apps ask for the route's name.</p>
+          <div id="soul-route-list" class="space-y-2"></div>
+          <div id="soul-route-form"></div>
+          <h3 class="text-sm font-semibold text-slate-200 pt-2">3. Gateway keys <span class="font-normal text-slate-500">· who may call</span></h3>
+          <p class="text-xs text-slate-500 -mt-2">For apps and services that call Soul's /v1 (people use their own key from Settings > Account).</p>
+          <div id="soul-key-list" class="space-y-2"></div>
+          <div id="soul-key-form"></div>
+          <h3 class="text-sm font-semibold text-slate-200 pt-2">4. Budgets <span class="font-normal text-slate-500">· what AI may cost</span></h3>
+          <p class="text-xs text-slate-500 -mt-2">The most each route and each workflow may spend on models, per month (and per run for workflows). Gateway keys have their own budget in their form.</p>
+          <div id="soul-budgets" class="space-y-2"></div>
+        </section>
+
+        <section id="soul-view-audit" class="hidden space-y-4">
+          <h2 class="text-lg font-semibold text-slate-100">Audit log</h2>
+          <!-- Search, pages, the side panel and keeping the log: soul_audit.js, soul_audit_keeping.js. -->
+          <div id="soul-audit" class="space-y-3"></div>
+        </section>
+
+        <section id="soul-view-connect" class="hidden space-y-4">
+          <h2 class="text-lg font-semibold text-slate-100">Connect</h2>
+          <p class="text-xs text-slate-500">Soul's address and its API token (Soul writes it to <span class="font-mono">data/api_token</span> on first start). The token is stored encrypted and is only used by this server.</p>
+          <div class="rounded-lg border border-slate-800 bg-slate-900 px-4 py-4 space-y-3">
+            <label class="block text-xs text-slate-400">Address
+              <input id="soul-url" type="url" placeholder="http://127.0.0.1:8430" class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-slate-100">
+            </label>
+            <label class="block text-xs text-slate-400">API token
+              <input id="soul-token" type="password" autocomplete="off" class="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-slate-100">
+            </label>
+            <div class="flex items-center gap-3">
+              <button id="soul-link-save" type="button" class="rounded-md bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-500">Save and test</button>
+              <span id="soul-link-status" class="text-xs text-slate-500"></span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+{% include "_account_panel.html" %}
+
+<script src="/static/js/app.js?v={{ static_version }}"></script>
+<script src="/static/js/theme.js?v={{ static_version }}"></script>
+<script src="/static/js/account_panel.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_ui.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_connection_forms.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_clipboard.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_side_panel.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_access.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_nodes.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_vault.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_connector_help.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_connectors.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_input_fields.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_publish.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_workflow_help.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_step_logic.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_step_graph.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_branch_fields.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_workflow_form.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_step_map.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_param_field.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_test_run.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_workflow_list_bar.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_workflows.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_run_summary.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_runs.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_trigger_form.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_group_picker.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_trigger_list_bar.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_triggers.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_provider_keys.js?v={{ static_version }}"></script>
+<script src="/static/js/search_select.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_route_form.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_budgets.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_approvals.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_audit_keeping.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_audit.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_mcp.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_gateway.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_map.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_helper_engine.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_helper.js?v={{ static_version }}"></script>
+<script src="/static/js/soul.js?v={{ static_version }}"></script>
+{% endblock %}

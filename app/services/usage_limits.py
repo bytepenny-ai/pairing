@@ -8,11 +8,11 @@ counts (llama.cpp, Matricxon) add to them. Checked before a reply starts (router
 from datetime import timedelta
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
-from app.models import SYSTEM_OWNER_ID, AppSetting, Message, User
+from app.models import SYSTEM_OWNER_ID, ApiCall, AppSetting, Message, User
 from app.models._base import utcnow
 from app.schemas.usage_limits import UsageLimits, UserUsageLimits, UserUsageOut
 
@@ -47,7 +47,8 @@ class UsageLimitService:
         return await self.for_user(user)
 
     async def used(self, user_id: str) -> tuple[int, int]:
-        """Replies (any outcome) to this user's messages in the last 24 hours, and their generated tokens."""
+        """Replies (any outcome) to this user's messages in the last 24 hours, and their generated tokens, plus their
+        calls to /v1 with a personal API key (openai_api.py)."""
         asked = aliased(Message)
         rows = await self._db.execute(
             select(Message.stats)
@@ -55,7 +56,15 @@ class UsageLimitService:
             .where(Message.role == "assistant", asked.sender_id == user_id, Message.created_at > utcnow() - WINDOW)
         )
         stats = [row for (row,) in rows]
-        return len(stats), sum(int((s or {}).get("output_tokens") or 0) for s in stats)
+        api = (
+            await self._db.execute(
+                select(func.count(ApiCall.id), func.coalesce(func.sum(ApiCall.output_tokens), 0)).where(
+                    ApiCall.user_id == user_id, ApiCall.created_at > utcnow() - WINDOW
+                )
+            )
+        ).one()
+        tokens = sum(int((s or {}).get("output_tokens") or 0) for s in stats)
+        return len(stats) + int(api[0]), tokens + int(api[1])
 
     async def check(self, user: User) -> None:
         """429 when a new reply would go over this user's limits."""

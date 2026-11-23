@@ -31,7 +31,7 @@ class UserCreate(BaseModel):
     # Descriptive only (models/user.py); optional.
     first_name: str | None = Field(None, max_length=100)
     last_name: str | None = Field(None, max_length=100)
-    role: Literal["admin", "user", "channel_manager"] = "user"
+    role: Literal["admin", "user", "channel_manager", "builder"] = "user"
     status: Literal["active", "disabled"] = "active"
 
 
@@ -41,7 +41,7 @@ class UserUpdate(BaseModel):
     password: str | None = Field(None, min_length=6, max_length=200)
     first_name: str | None = Field(None, max_length=100)
     last_name: str | None = Field(None, max_length=100)
-    role: Literal["admin", "user", "channel_manager"] | None = None
+    role: Literal["admin", "user", "channel_manager", "builder"] | None = None
     status: Literal["active", "disabled"] | None = None
 
 

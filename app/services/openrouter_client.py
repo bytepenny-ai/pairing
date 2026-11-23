@@ -8,7 +8,9 @@ from collections.abc import AsyncGenerator
 import httpx
 
 from app.services import connector_config_cache
+from app.services.cloud_chat_tools import CloudChatTools
 from app.services.openai_compat import OpenAIChatStream
+from app.services.tool_call_sink import sink_from
 
 _BASE = "https://openrouter.ai/api/v1"
 _CONNECTOR_ID = "openrouter"
@@ -89,7 +91,7 @@ def _chat_payload(model: str, messages: list[dict], params: dict, *, stream: boo
     """OpenRouter accepts the sampling fields below and ignores those a model lacks; text only for now."""
     payload = {
         "model": model,
-        "messages": [{"role": m["role"], "content": m.get("content") or ""} for m in messages],
+        "messages": CloudChatTools.messages(messages),
         "stream": stream,
         "temperature": params["temperature"],
         "top_p": params["top_p"],
@@ -100,14 +102,17 @@ def _chat_payload(model: str, messages: list[dict], params: dict, *, stream: boo
         payload["max_tokens"] = params["num_predict"]
     if params.get("seed", -1) not in (-1, None):
         payload["seed"] = params["seed"]
+    if model.startswith("anthropic/"):  # Claude caches only when asked; OpenRouter's other models do it on their own
+        payload["cache_control"] = {"type": "ephemeral"}
     return payload
 
 
 async def chat_stream(model: str, messages: list[dict], params: dict) -> AsyncGenerator[str, None]:
     config = _live_config()
     payload = _chat_payload(model, messages, params, stream=True)
+    CloudChatTools.add_tools(payload, params)
     async for chunk in OpenAIChatStream("OpenRouter", OpenRouterError).stream(
-        f"{_BASE}/chat/completions", payload, _headers(config), _CHAT_TIMEOUT
+        f"{_BASE}/chat/completions", payload, _headers(config), _CHAT_TIMEOUT, sink=sink_from(params)
     ):
         yield chunk
 

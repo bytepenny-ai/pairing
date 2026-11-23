@@ -88,3 +88,16 @@ async def test_test_connection(monkeypatch):
     assert not ok and "rejected the API key" in message
     _fake_api(monkeypatch, lambda r: httpx.Response(200, json={"models": []}))
     assert (await xai_client.PROVIDER.test_connection({"api_key": "xai-k"}))[0] is True
+
+
+@pytest.mark.asyncio
+async def test_a_chat_stays_on_one_server_for_its_prompt_cache(monkeypatch):
+    seen = _fake_api(
+        monkeypatch, lambda r: httpx.Response(200, text=SSE, headers={"content-type": "text/event-stream"})
+    )
+    messages = [{"role": "user", "content": "hi"}]
+    await xai_client.PROVIDER.chat_once("grok-4.7", messages, {**PARAMS, "conversation_id": "c1"})
+    await xai_client.PROVIDER.chat_once("grok-4.7", messages, PARAMS)  # a title: no chat to group by
+    key = seen[0].headers["x-grok-conv-id"]
+    assert key.startswith("pairing-") and "c1" not in key  # a hash, not pAIring's id
+    assert "x-grok-conv-id" not in seen[1].headers

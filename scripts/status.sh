@@ -35,7 +35,7 @@ else
 fi
 
 info "--- pAIring (port $APP_PORT) ---"
-if [[ -f "$PID_FILE" ]] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
+if [[ -f "$PID_FILE" ]] && is_own_pairing "$(cat "$PID_FILE")"; then
     PID="$(cat "$PID_FILE")"
 elif [ -n "$(own_pairing_pids)" ]; then
     PID="$(own_pairing_pids | head -1)"

@@ -9,7 +9,7 @@ NVIDIA_CONNECTOR = ConnectorDefinition(
     description=(
         "More than 100 hosted models from NVIDIA's API catalog (Llama, Nemotron, Mistral, DeepSeek, Qwen and more), "
         "plus embedding models for the knowledge base. A free developer account comes with credits and a rate limit; "
-        "NVIDIA's terms aim them at trying models, not production use. Text only for now (no images or tools)."
+        "NVIDIA's terms aim them at trying models, not production use. Text and MCP tools; no images yet."
     ),
     config_fields=(
         ConnectorConfigField(

@@ -3,7 +3,15 @@
 Notable changes in each pAIring release. Security fixes are marked **Security**. Full release notes and news:
 https://bytepenny.com/rss/
 
-## Unreleased
+## 2.2.0 (2026-11-23)
+
+- **Soul**: pAIring now works with a Soul server, the automations system (workflows, AI agents, an AI gateway and integrations with outside services). An admin connects it in **Soul > Connect** (its address and token); then everyone gets **Automations** in the menu. Soul runs on its own server, and pAIring works as before without it.
+- **Automations** (every user): ready-made automations to run, **My runs**, **My connectors** (your own logins to outside services, with step-by-step help to connect them), **Schedules**, and **Approvals** for the steps that wait for a person.
+- **Soul** page (admins and builders): **Overview** (the vault and the Soul servers, with unseal-all), **Connectors**, **Workflows** with a **Steps map** editor and an **AI helper** that drafts a workflow from a description, **Triggers** (schedules, webhooks, polls), **Runs**, **Approvals**, **MCP servers**, the **AI gateway** (routes, keys, budgets, usage) and the **Audit log**.
+- A chat with tools on can run the automations its user may run. The AI helper answers with pAIring's chat model or with any AI route of the gateway.
+- Soul and your other settings: one click adds Matricxon's models to Soul's AI gateway, and provider keys pAIring already holds (Claude, OpenRouter, ...) can be reused in Soul without typing them again.
+- **Admin settings > Users > Groups**: groups of users, to choose who sees which published automation. **Settings > Account > API keys**: personal keys that let your own scripts call pAIring's OpenAI-compatible `/v1`, counted in your daily limits and in My stats.
+- New engine **Anthropic Claude** (Admin settings > Connectors), with prompt caching; MCP tools work on it and on the other cloud engines.
 
 - The chat's **Reasoning** chip has three settings: **Off**, **On** and **Auto** (the model decides). Off is now really off on Matricxon, which blocks the tokens that start reasoning: a Gemma 4 E2B reply with Reasoning off had reasoned silently for 260 tokens (about two minutes) before its first word. Auto sends no thinking switch, so the model's own default applies; its reasoning shows as progress, like On. The admin switch still turns Reasoning off for everyone.
 - Inside: a reply's preparation before the model (history, notes and skills, earlier files, knowledge base, which model) is now a list of small stages (`app/services/chat_turn/`), each checked at startup for running after what it needs and timed in Stats > Visual chat workflow. Replies are unchanged.

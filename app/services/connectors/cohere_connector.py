@@ -9,7 +9,7 @@ COHERE_CONNECTOR = ConnectorDefinition(
     description=(
         "Cohere's Command chat models (strong at answering from documents) and Embed models for the knowledge base, "
         "many languages included. A free trial key allows about 1,000 calls a month and is meant for trying, not "
-        "production use. Text only for now (no images or tools)."
+        "production use. Text and MCP tools; no images yet."
     ),
     config_fields=(
         ConnectorConfigField(

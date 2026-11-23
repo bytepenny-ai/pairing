@@ -10,7 +10,7 @@ CLOUDFLARE_CONNECTOR = ConnectorDefinition(
     description=(
         "Use the models Cloudflare hosts on its global GPU network: dozens of chat models (Gemma, Llama, Qwen, "
         "Mistral, DeepSeek, GPT-OSS and more) plus embedding models for the knowledge base. Nothing to deploy — "
-        "pAIring calls Cloudflare's API directly. Text only for now (no images or tools)."
+        "pAIring calls Cloudflare's API directly. Text and MCP tools; no images yet."
     ),
     config_fields=(
         ConnectorConfigField(

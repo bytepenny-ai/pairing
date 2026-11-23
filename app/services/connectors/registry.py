@@ -2,6 +2,7 @@
 dependence). Connector #2 is one ConnectorDefinition (see runpod_connector.py) plus one line here.
 """
 
+from app.services.connectors.anthropic_connector import ANTHROPIC_CONNECTOR
 from app.services.connectors.azure_connector import AZURE_CONNECTOR
 from app.services.connectors.base import ConnectorDefinition
 from app.services.connectors.bedrock_connector import BEDROCK_CONNECTOR
@@ -23,6 +24,7 @@ CONNECTORS: list[ConnectorDefinition] = [
     GEMINI_CONNECTOR,
     GROQ_CONNECTOR,
     XAI_CONNECTOR,
+    ANTHROPIC_CONNECTOR,
     NVIDIA_CONNECTOR,
     COHERE_CONNECTOR,
     AZURE_CONNECTOR,

@@ -4,6 +4,7 @@ Importing the package registers every model on Base.metadata (needed by Alembic 
 """
 
 from app.models._base import ID_LEN, new_id, utcnow
+from app.models.access import ApiCall, Group, GroupMember, UserApiKey
 from app.models.app_setting import SYSTEM_OWNER_ID, AppSetting
 from app.models.channel import Channel, ChannelMember
 from app.models.conversation import Conversation, Message, MessageAttachment
@@ -18,6 +19,10 @@ from app.models.telemetry import ModelSnapshot, TelemetryEvent
 from app.models.user import User
 
 __all__ = [
+    "ApiCall",
+    "Group",
+    "GroupMember",
+    "UserApiKey",
     "McpServer",
     "ID_LEN",
     "new_id",

@@ -20,6 +20,7 @@ class CloudflareEngine(InferenceEngine):
         host_pool=False,
         support_checking=False,
         format_introspection=False,
+        tools=True,  # MCP tools (cloud_chat_tools.py)
     )
     error_types = (CloudflareError,)
 
