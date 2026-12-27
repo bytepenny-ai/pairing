@@ -65,6 +65,24 @@ class SoulDom {
     return { wrap, field };
   }
 
+  /* An on/off switch, with "On" or "Off" beside its label. */
+  static toggle(label, checked = false) {
+    const wrap = SoulDom.el("label", "flex cursor-pointer items-center gap-3 text-xs text-slate-300");
+    const field = SoulDom.el("input", "peer sr-only");
+    field.type = "checkbox";
+    field.setAttribute("role", "switch");
+    field.checked = Boolean(checked);
+    const track = SoulDom.el("span", "relative h-5 w-9 shrink-0 rounded-full bg-slate-700 transition-colors peer-checked:bg-brand-600 "
+      + "peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 after:absolute after:left-0.5 after:top-0.5 "
+      + "after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-transform after:content-[''] peer-checked:after:translate-x-4");
+    const state = SoulDom.el("span", "text-slate-500");
+    const show = () => { state.textContent = field.checked ? "On" : "Off"; };
+    field.addEventListener("change", show);
+    show();
+    wrap.append(field, track, SoulDom.el("span", "", label), state);
+    return { wrap, field };
+  }
+
   static card(label, value, hint = "") {
     const box = SoulDom.el("div", "rounded-lg bg-slate-900 border border-slate-800 px-4 py-3");
     box.append(SoulDom.el("p", "text-xs text-slate-500", label), SoulDom.el("p", "mt-1 text-sm font-semibold text-slate-100", value));

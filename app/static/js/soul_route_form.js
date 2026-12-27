@@ -41,7 +41,9 @@ class SoulRouteForm {
     prices.append(priceIn.wrap, priceOut.wrap);
     const local = SoulDom.checkbox("On our own servers (prompts stay local)", route?.keeps_data_local);
     local.wrap.title = "Runs on our own servers: prompts don't leave. Local-only keys and workflows may use it.";
-    const thinking = SoulDom.checkbox("Thinking: let the model reason before it answers", route?.thinking);
+    const ai = new AiSettingsFields(route?.settings, { limits: { max_tokens: { min: 1, max: 200000 }, top_k: { max: 500 } } });
+    const aiNote = SoulDom.el("p", "text-[11px] text-slate-500", "Used when the app or workflow gives none. If a fallback route answers, it gets these settings too, without the ones its model doesn't take.");
+    const thinking = SoulDom.toggle("Thinking: let the model reason before it answers", route?.thinking);
     thinking.wrap.title = "Better on hard tasks, but slower (it can take minutes) and with more tokens. Off, answers start sooner. Some models always think; Soul then asks them to keep it short.";
     const personal = SoulDom.checkbox("Personal data goes to fallbacks", route?.skip_personal_data);
     personal.wrap.title = "Prompts with personal data (emails, phones, cards) skip this route and go to its fallbacks instead.";
@@ -52,6 +54,7 @@ class SoulRouteForm {
       address.wrap.classList.toggle("hidden", Boolean(key));
       if (changed || !route) local.field.checked = !key; // a server address is usually your own; a provider key, a cloud service
       list.setOptions([]);
+      ai.show(type?.settings, type?.max_temperature);
       model.wrap.firstChild.textContent = type?.kind === "azure_openai" ? "Deployment name" : "Model";
       if (!key) { hint.textContent = "Any OpenAI-compatible server: type its model's name."; return; }
       hint.textContent = "Loading the provider's models…";
@@ -81,6 +84,7 @@ class SoulRouteForm {
         price_in: Math.max(0, Number(priceIn.field.value) || 0),
         price_out: Math.max(0, Number(priceOut.field.value) || 0),
         keeps_data_local: local.field.checked,
+        settings: ai.values(),
         thinking: thinking.field.checked,
         skip_personal_data: personal.field.checked,
       });
@@ -95,7 +99,8 @@ class SoulRouteForm {
       ? [SoulDom.el("p", "text-[11px] text-warning-400", "A route made by \"Add / update Matricxon models\" is written again when Matricxon's models or nodes change.")]
       : [];
     this.box.replaceChildren(SoulDom.el("h3", "text-sm font-semibold text-slate-200", route ? `Edit route "${route.name}"` : "Add a route"),
-      ...warning, pick, address.wrap, model.wrap, name.wrap, prices, local.wrap, personal.wrap, thinking.wrap, buttons);
+      ...warning, pick, address.wrap, model.wrap, name.wrap, prices, local.wrap, personal.wrap,
+      SoulDom.el("p", "pt-1 text-xs font-semibold text-slate-300", "AI settings"), ai.el, aiNote, thinking.wrap, buttons);
     if (presetKeyId) this.box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 }

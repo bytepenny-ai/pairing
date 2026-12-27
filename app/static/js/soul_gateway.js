@@ -4,6 +4,7 @@
 const SOUL_ROUTE_EXAMPLE = {
   name: "fast", provider: "openai_compatible", base_url: "http://127.0.0.1:8080/v1", model: "qwen3-8b",
   extra_urls: [], connection_id: null, fallbacks: [], price_in: 0, price_out: 0, redact_pii: false, thinking: false,
+  settings: {}, // temperature, top_p, max_tokens...; missing: the model's default
 };
 
 class SoulGateway {
@@ -80,6 +81,7 @@ class SoulGateway {
     if (route.fallbacks.length) parts.push("then " + route.fallbacks.join(", "));
     if (route.redact_pii) parts.push("masks personal data");
     if (route.monthly_budget_usd) parts.push(`budget $${route.monthly_budget_usd}/month`);
+    if (AiSettingsFields.text(route.settings)) parts.push(AiSettingsFields.text(route.settings));
     if (route.thinking) parts.push("thinks first");
     if (route.keeps_data_local) parts.push("keeps data local");
     if (route.skip_personal_data) parts.push("personal data goes to its fallbacks");

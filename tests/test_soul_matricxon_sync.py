@@ -62,6 +62,8 @@ class World:
         if path.startswith("/api/connections/") and method == "DELETE":
             self.connections.pop(path.rsplit("/", 1)[1], None)
             return httpx.Response(204)
+        if path == "/api/gateway/routes" and method == "GET":
+            return httpx.Response(200, json=list(self.routes.values()))
         if path == "/api/gateway/routes" and method == "POST":
             route = json.loads(request.content)
             self.routes[route["name"]] = route
@@ -109,6 +111,7 @@ async def test_a_later_sync_changes_only_what_changed(db, world):
     sync = SoulMatricxonSync(db, httpx.MockTransport(world.handle))
     await sync.run(ADMIN)
     world.routes["mine"] = {"name": "mine"}  # an admin's own route
+    world.routes["qwen3-8b"] |= {"thinking": True, "settings": {"temperature": 0.2}}  # chosen by an admin: kept
     asked = len(world.tag_calls)
     quiet = await sync.run(ADMIN, only_if_changed=True)
     assert not quiet.changed and len(world.tag_calls) == asked  # the page opening asks no node

@@ -33,6 +33,7 @@ from app.services.matricxon_pool import LOCAL_MATRICXON_HOST
 from app.services.soul_link import SoulCaller, SoulClient, SoulLink
 from app.services.soul_matricxon_names import ShortNames
 
+KEPT_FIELDS = ("thinking", "settings")  # an admin's choices on a synced route: a new sync keeps them
 STATE_KEY = "soul_matricxon_routes"
 CONNECTION_NAME = "Matricxon (from pAIring)"
 ROUTES_FORMAT = 7  # raise when the routes this sync makes change shape, so the page's quiet check redoes them
@@ -79,8 +80,10 @@ class SoulMatricxonSync:
         connection_id = await self._key_connection(client, caller, config.api_key, key_hash, state, hosts[0])
         short_names = ShortNames.for_models(sorted(models))
         routes = self._routes(sorted(models), hosts, per_node, connection_id, short_names)
+        before = await self._call(client, caller, "GET", "gateway/routes", allow_missing=True) or []
+        chosen = {r["name"]: {k: r[k] for k in KEPT_FIELDS if r.get(k) is not None} for r in before}
         for route in routes:
-            await self._call(client, caller, "POST", "gateway/routes", route)
+            await self._call(client, caller, "POST", "gateway/routes", {**route, **chosen.get(route["name"], {})})
         names = {r["name"] for r in routes}
         removed = sorted(set(state.get("routes", [])) - names)
         for name in removed:
