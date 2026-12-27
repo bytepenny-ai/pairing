@@ -41,6 +41,8 @@ class SoulRouteForm {
     prices.append(priceIn.wrap, priceOut.wrap);
     const local = SoulDom.checkbox("On our own servers (prompts stay local)", route?.keeps_data_local);
     local.wrap.title = "Runs on our own servers: prompts don't leave. Local-only keys and workflows may use it.";
+    const thinking = SoulDom.checkbox("Thinking: let the model reason before it answers", route?.thinking);
+    thinking.wrap.title = "Better on hard tasks, but slower (it can take minutes) and with more tokens. Off, answers start sooner. Some models always think; Soul then asks them to keep it short.";
     const personal = SoulDom.checkbox("Personal data goes to fallbacks", route?.skip_personal_data);
     personal.wrap.title = "Prompts with personal data (emails, phones, cards) skip this route and go to its fallbacks instead.";
 
@@ -79,6 +81,7 @@ class SoulRouteForm {
         price_in: Math.max(0, Number(priceIn.field.value) || 0),
         price_out: Math.max(0, Number(priceOut.field.value) || 0),
         keeps_data_local: local.field.checked,
+        thinking: thinking.field.checked,
         skip_personal_data: personal.field.checked,
       });
       await SoulDom.done(node, route ? "Route saved." : "Route added.");
@@ -92,7 +95,7 @@ class SoulRouteForm {
       ? [SoulDom.el("p", "text-[11px] text-warning-400", "A route made by \"Add / update Matricxon models\" is written again when Matricxon's models or nodes change.")]
       : [];
     this.box.replaceChildren(SoulDom.el("h3", "text-sm font-semibold text-slate-200", route ? `Edit route "${route.name}"` : "Add a route"),
-      ...warning, pick, address.wrap, model.wrap, name.wrap, prices, local.wrap, personal.wrap, buttons);
+      ...warning, pick, address.wrap, model.wrap, name.wrap, prices, local.wrap, personal.wrap, thinking.wrap, buttons);
     if (presetKeyId) this.box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 }
