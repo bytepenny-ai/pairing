@@ -84,7 +84,7 @@ class SoulGateway {
     if (AiSettingsFields.text(route.settings)) parts.push(AiSettingsFields.text(route.settings));
     if (route.thinking) parts.push("thinks first");
     if (route.keeps_data_local) parts.push("keeps data local");
-    if (route.skip_personal_data) parts.push("personal data goes to its fallbacks");
+    if (route.skip_personal_data) parts.push("personal data goes to a backup route");
     return parts.join(" · ");
   }
 

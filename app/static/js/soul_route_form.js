@@ -1,7 +1,7 @@
 /* Soul > AI gateway > Routes: add a route, or (route given) edit one, in the same simple form. Pick a provider key,
    then the model from that provider's own list, then the name workflows and apps will write; the route takes its
    address from the key. "No key" is for a server you give the address of (a local vLLM, llama.cpp…). Settings the form
-   doesn't show (fallbacks, more nodes, budget) are kept on save; "Advanced (JSON)" edits them all. */
+   doesn't show (more nodes, budget) are kept on save; "Advanced (JSON)" edits them all. */
 
 class SoulRouteForm {
   static count = 0;
@@ -15,7 +15,7 @@ class SoulRouteForm {
   }
 
   async open(presetKeyId = null, route = null) {
-    const [connections, types] = await Promise.all([SoulApi.get("connections"), SoulApi.get("gateway/provider-types")]);
+    const [connections, types, routes] = await Promise.all([SoulApi.get("connections"), SoulApi.get("gateway/provider-types"), SoulApi.get("gateway/routes")]);
     const kinds = Object.fromEntries(types.map((t) => [t.id, t]));
     const keys = connections.filter((c) => c.connector === "ai_provider");
     const picker = SoulDom.el("select", "mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-slate-100");
@@ -39,14 +39,21 @@ class SoulRouteForm {
     const priceOut = SoulDom.input("Price out (USD per million output tokens)", { type: "number", value: String(route?.price_out ?? 0) });
     const prices = SoulDom.el("div", "grid gap-2 sm:grid-cols-2");
     prices.append(priceIn.wrap, priceOut.wrap);
+    const backups = new SoulBackupRoutes(route, routes);
     const local = SoulDom.checkbox("On our own servers (prompts stay local)", route?.keeps_data_local);
     local.wrap.title = "Runs on our own servers: prompts don't leave. Local-only keys and workflows may use it.";
     const ai = new AiSettingsFields(route?.settings, { limits: { max_tokens: { min: 1, max: 200000 }, top_k: { max: 500 } } });
-    const aiNote = SoulDom.el("p", "text-[11px] text-slate-500", "Used when the app or workflow gives none. If a fallback route answers, it gets these settings too, without the ones its model doesn't take.");
+    const aiNote = SoulDom.el("p", "text-[11px] text-slate-500", "Used when the app or workflow gives none. If a backup route answers, it gets these settings too, without the ones its model doesn't take.");
     const thinking = SoulDom.toggle("Thinking: let the model reason before it answers", route?.thinking);
     thinking.wrap.title = "Better on hard tasks, but slower (it can take minutes) and with more tokens. Off, answers start sooner. Some models always think; Soul then asks them to keep it short.";
-    const personal = SoulDom.checkbox("Personal data goes to fallbacks", route?.skip_personal_data);
-    personal.wrap.title = "Prompts with personal data (emails, phones, cards) skip this route and go to its fallbacks instead.";
+    const personal = SoulDom.checkbox("Use a backup route for personal data", route?.skip_personal_data);
+    personal.wrap.title = "Prompts with personal data (emails, phones, cards) go to this route's backup routes. With none, the data is hidden and the prompt is sent here.";
+    const refuse = SoulDom.checkbox("Refuse if there's no backup route", route?.personal_data_no_backup === "refuse");
+    refuse.wrap.title = "On: a prompt with personal data gets an error when no backup route can take it. Off: the data is hidden, as [phone] or [email], and the prompt is sent.";
+    refuse.wrap.classList.add("ml-5");
+    const showRefuse = () => refuse.wrap.classList.toggle("hidden", !personal.field.checked);
+    personal.field.addEventListener("change", showRefuse);
+    showRefuse();
 
     const showKey = (changed) => {
       const key = keys.find((k) => k.id === picker.value);
@@ -84,9 +91,11 @@ class SoulRouteForm {
         price_in: Math.max(0, Number(priceIn.field.value) || 0),
         price_out: Math.max(0, Number(priceOut.field.value) || 0),
         keeps_data_local: local.field.checked,
+        ...backups.values(),
         settings: ai.values(),
         thinking: thinking.field.checked,
         skip_personal_data: personal.field.checked,
+        personal_data_no_backup: refuse.field.checked ? "refuse" : "hide",
       });
       await SoulDom.done(node, route ? "Route saved." : "Route added.");
       await this.onDone();
@@ -99,7 +108,7 @@ class SoulRouteForm {
       ? [SoulDom.el("p", "text-[11px] text-warning-400", "A route made by \"Add / update Matricxon models\" is written again when Matricxon's models or nodes change.")]
       : [];
     this.box.replaceChildren(SoulDom.el("h3", "text-sm font-semibold text-slate-200", route ? `Edit route "${route.name}"` : "Add a route"),
-      ...warning, pick, address.wrap, model.wrap, name.wrap, prices, local.wrap, personal.wrap,
+      ...warning, pick, address.wrap, model.wrap, name.wrap, prices, local.wrap, backups.el, personal.wrap, refuse.wrap,
       SoulDom.el("p", "pt-1 text-xs font-semibold text-slate-300", "AI settings"), ai.el, aiNote, thinking.wrap, buttons);
     if (presetKeyId) this.box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }

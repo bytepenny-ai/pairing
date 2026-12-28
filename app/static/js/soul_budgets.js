@@ -5,7 +5,7 @@
 const SOUL_BUDGET_HELP = {
   title: "budgets", tip: "How budgets work", heading: "Budgets", paragraphs: true,
   help: [
-    "Route: the most every caller together (apps with gateway keys, and workflows' AI steps) may spend on it in a calendar month (UTC). When it's used up, the route is skipped and its fallbacks are tried; with none, calls are refused until the month ends.",
+    "Route: the most every caller together (apps with gateway keys, and workflows' AI steps) may spend on it in a calendar month (UTC). When it's used up, the route is skipped and its backup routes are tried; with none, calls are refused until the month ends.",
     "Workflow: the most its AI steps (agent.run) may spend in a month, and in one run. A run that reaches its limit stops with the reason in Runs, so a loop gone wrong can't run up a bill.",
     "Costs come from each route's prices (per million tokens, set in the route's JSON). Routes to your own servers cost 0. Empty or 0 means no limit.",
     "Local models only: the workflow's AI steps use only routes marked as running on your own servers (or such a route's fallbacks), so its data never leaves. Mark routes in their form or JSON; Matricxon's routes are marked by themselves.",
