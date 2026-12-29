@@ -9,6 +9,7 @@ from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.services.soul_helper_engine import SoulHelperEngine
 from app.services.soul_link import SoulCaller, SoulLink, SoulNotLinkedError
 
 ID = r"[0-9a-f]{32}"
@@ -46,6 +47,9 @@ class SoulRelay:
             raise HTTPException(
                 status_code=409, detail="Soul refused pAIring's API token: an admin checks Soul > Connect."
             )
+        renamed = (method, path) == ("POST", "gateway/route-rename") and response.status_code == 200
+        if renamed and isinstance(body, dict):
+            await SoulHelperEngine(self.db).renamed(str(body.get("from_name") or ""), str(body.get("to_name") or ""))
         if response.status_code == 204:  # no body at all: a JSON "null" breaks a 204 (its length doesn't match)
             return Response(status_code=204)
         if not response.content:

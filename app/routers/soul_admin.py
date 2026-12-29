@@ -66,6 +66,7 @@ ADMIN_CALLS = SoulAllowList(
         ("PUT", rf"gateway/provider-keys/{ID}"),
         ("GET", rf"gateway/provider-keys/{ID}/models"),
         ("POST", r"gateway/(routes|keys)"),
+        ("POST", r"gateway/route-rename"),  # what named the route follows
         ("DELETE", r"gateway/routes/[\w.:/@\-]+"),
         ("DELETE", rf"gateway/keys/{ID}"),
         ("PUT", rf"gateway/keys/{ID}"),

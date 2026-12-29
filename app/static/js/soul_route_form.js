@@ -1,5 +1,5 @@
-/* Soul > AI gateway > Routes: add a route, or (route given) edit one, in the same simple form. Pick a provider key,
-   then the model from that provider's own list, then the name workflows and apps will write; the route takes its
+/* Soul > AI gateway > Routes: add a route, or (route given) edit one, in the same simple form. Name it, pick a provider key,
+   then the model from that provider's own list; the route takes its
    address from the key. "No key" is for a server you give the address of (a local vLLM, llama.cpp…). Settings the form
    doesn't show (more nodes, budget) are kept on save; "Advanced (JSON)" edits them all. */
 
@@ -32,9 +32,8 @@ class SoulRouteForm {
     const hint = SoulDom.el("span", "block mt-0.5 text-[11px] text-slate-500");
     model.wrap.appendChild(hint);
     const list = new SearchSelect(model.field); // the provider's whole list on focus, narrowed as you type
-    const name = SoulDom.input(route ? "Route name (it can't change: workflows and apps use it)" : "Route name (what workflows and apps write; empty: the model's name)",
-      { placeholder: "e.g. fast", value: route?.name || "" });
-    name.field.disabled = Boolean(route);
+    const synced = Boolean(route?.connection_id) && /matricxon/i.test(keys.find((k) => k.id === route.connection_id)?.name || "");
+    const name = SoulRouteName.field(route, synced);
     const priceIn = SoulDom.input("Price in (USD per million input tokens)", { type: "number", value: String(route?.price_in ?? 0) });
     const priceOut = SoulDom.input("Price out (USD per million output tokens)", { type: "number", value: String(route?.price_out ?? 0) });
     const prices = SoulDom.el("div", "grid gap-2 sm:grid-cols-2");
@@ -79,11 +78,12 @@ class SoulRouteForm {
       const key = keys.find((k) => k.id === picker.value);
       const modelName = model.field.value.trim();
       if (!modelName) throw new Error("Choose or type a model.");
+      const routeName = await SoulRouteName.save(route, name.field.value, modelName);
       const kept = route ? (({ id, created_at, ...rest }) => rest)(route) : {}; // eslint-disable-line no-unused-vars
       await SoulApi.post("gateway/routes", {
         ...kept,
         extra_urls: kept.extra_urls || [],
-        name: route ? route.name : name.field.value.trim() || modelName,
+        name: routeName,
         provider: key ? kinds[key.meta?.provider]?.kind || "openai_compatible" : route && !route.connection_id ? route.provider : "openai_compatible",
         base_url: key ? "" : address.field.value.trim(),
         model: modelName,
@@ -104,11 +104,11 @@ class SoulRouteForm {
     buttons.append(SoulDom.button(route ? "Save changes" : "Add route", save, "primary"),
       SoulDom.button("Advanced (JSON)", () => this.advanced(route)));
     if (this.onCancel) buttons.appendChild(SoulDom.button("Cancel", () => this.onCancel()));
-    const warning = route?.name && route.connection_id && /matricxon/i.test(keys.find((k) => k.id === route.connection_id)?.name || "")
+    const warning = synced
       ? [SoulDom.el("p", "text-[11px] text-warning-400", "A route made by \"Add / update Matricxon models\" is written again when Matricxon's models or nodes change.")]
       : [];
     this.box.replaceChildren(SoulDom.el("h3", "text-sm font-semibold text-slate-200", route ? `Edit route "${route.name}"` : "Add a route"),
-      ...warning, pick, address.wrap, model.wrap, name.wrap, prices, local.wrap, backups.el, personal.wrap, refuse.wrap,
+      ...warning, name.wrap, pick, address.wrap, model.wrap, prices, local.wrap, backups.el, personal.wrap, refuse.wrap,
       SoulDom.el("p", "pt-1 text-xs font-semibold text-slate-300", "AI settings"), ai.el, aiNote, thinking.wrap, buttons);
     if (presetKeyId) this.box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }

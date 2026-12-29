@@ -55,3 +55,13 @@ async def test_only_a_real_route_can_be_chosen_and_none_goes_back_to_pairing(lin
     assert await engine.route() == "fast"
     await engine.choose(None, client, CALLER)
     assert await engine.route() is None
+
+
+@pytest.mark.asyncio
+async def test_a_route_renamed_in_soul_keeps_answering_the_helper(linked):  # noqa: F811
+    engine = SoulHelperEngine(linked)
+    await engine.set_route("fast")
+    await engine.renamed("other", "x")
+    assert await engine.route() == "fast"
+    await engine.renamed("fast", "quick")
+    assert await engine.route() == "quick"

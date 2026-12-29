@@ -117,7 +117,7 @@
           <p class="text-xs text-slate-500 -mt-2">The API keys of AI services (OpenAI, Anthropic, OpenRouter…). Saved encrypted, never shown again.</p>
           <div id="soul-provider-keys" class="space-y-2"></div>
           <h3 class="text-sm font-semibold text-slate-200 pt-2">2. Routes <span class="font-normal text-slate-500">· the model names workflows and apps use</span></h3>
-          <p class="text-xs text-slate-500 -mt-2">A route is a name (like "fast") for one model, through one provider key. Workflows and apps ask for the route's name.</p>
+          <p class="text-xs text-slate-500 -mt-2">A route is a name (like "fast") for one model, through one provider key. Workflows use its name. Apps outside send its ID (Copy ID), which stays the same when you rename it.</p>
           <div id="soul-route-list" class="space-y-2"></div>
           <div id="soul-route-form"></div>
           <h3 class="text-sm font-semibold text-slate-200 pt-2">3. Gateway keys <span class="font-normal text-slate-500">· who may call</span></h3>
@@ -192,6 +192,7 @@
 <script src="/static/js/search_select.js?v={{ static_version }}"></script>
 <script src="/static/js/ai_settings_fields.js?v={{ static_version }}"></script>
 <script src="/static/js/soul_backup_routes.js?v={{ static_version }}"></script>
+<script src="/static/js/soul_route_name.js?v={{ static_version }}"></script>
 <script src="/static/js/soul_route_form.js?v={{ static_version }}"></script>
 <script src="/static/js/soul_budgets.js?v={{ static_version }}"></script>
 <script src="/static/js/soul_approvals.js?v={{ static_version }}"></script>

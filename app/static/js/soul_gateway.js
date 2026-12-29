@@ -57,7 +57,7 @@ class SoulGateway {
       SoulDom.card("Cost", "$" + usage.total_usd.toFixed(2), "by the routes' prices"),
     );
     this.list("soul-route-list", routes, (r) => [r.name, this.routeText(r)],
-      (r) => SoulApi.del(`gateway/routes/${encodeURIComponent(r.name)}`), "No routes yet.", (r) => this.editRoute(r));
+      (r) => SoulApi.del(`gateway/routes/${encodeURIComponent(r.name)}`), "No routes yet.", (r) => this.editRoute(r), (r) => [SoulRouteName.copy(r)]);
     this.list("soul-key-list", keys, (k) => [k.name, this.keyText(k)],
       (k) => SoulApi.del(`gateway/keys/${k.id}`), "No keys yet.", (k) => this.keyForm(routes, k),
       (k) => [SoulDom.button("New value", async () => {

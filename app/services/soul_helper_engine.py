@@ -27,6 +27,11 @@ class SoulHelperEngine:
                 raise ValueError(f"There's no AI route named {route!r} in Soul's AI gateway")
         await self.set_route(route)
 
+    async def renamed(self, old: str, new: str) -> None:
+        """A route got a new name in Soul: the helper's choice follows."""
+        if old and new and await self.route() == old:
+            await self.set_route(new)
+
     async def set_route(self, route: str | None) -> None:
         row = await self._db.get(AppSetting, (SYSTEM_OWNER_ID, KEY))
         value = {"route": route or None}
